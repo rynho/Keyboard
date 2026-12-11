@@ -1,64 +1,76 @@
 # Keyboard
 Design a 3D printed hot-swappable mechanical keyboard.
 
-Mainly following 68key layout, with some tweak:
+### Mainly following 68key layout, with some tweak:
 1. Adding a Layer key to make it 69 keys.
 2. On row 5, Space 6U, others 1U. Put Fn between left Ctrl and Win, put Layer between right Alt and Ctrl.
 3. Make the four navigation key on last column Home, PgUp, PgDn, End.
 4. Fn + Backspace = Del; Fn + Home = Ins.
 
-+---------------------------------------------------------------------------------------------------+
-
+```
++-----------------------------------------------------------------------------------------------------+
 |  [USB-C]  [RP2040-Zero + GP16 Layer RGB]      [74HC138 + 8 Status LEDs (Y0..Y7)]      [ROTARY KNOB] |  <- Row 0 (Top Bezel)
-+---------------------------------------------------------------------------------------------------+
-
-| Esc |  1 |  2 |  3 |  4 |  5 |  6 |  7 |  8 |  9 |  0 |  - |  = |   Backspace (2u)   |    Home     |  <- Row 1 (16u)
++-----------------------------------------------------------------------------------------------------+
+| Esc |  1 |  2 |  3 |  4 |  5 |  6 |  7 |  8 |  9 |  0 |  - |  = |   Backspace (2u)    |    Home     |  <- Row 1 (16u)
 | Tab(1.5)|  Q |  W |  E |  R |  T |  Y |  U |  I |  O |  P |  [ |  ] |    \ | (1.5u)   |    PgUp     |  <- Row 2 (16u)
-| Caps(1.75)|  A |  S |  D |  F |  G |  H |  J |  K |  L |  ; |  ' |    Enter (2.25u)    |    PgDn     |  <- Row 3 (16u)
-| LShift(2.25)|  Z |  X |  C |  V |  B |  N |  M |  , |  . |  / | RShift(1.75) |   Up    |    End      |  <- Row 4 (16u)
-| LCtrl| Fn | Win | LAlt |         Space (6u)         | RAlt|Layer|RCtrl|  Left | Down  |   Right     |  <- Row 5 (16u)
-+---------------------------------------------------------------------------------------------------+
+| Caps(1.75)|  A |  S |  D |  F |  G |  H |  J |  K |  L |  ; |  ' |    Enter (2.25u)   |    PgDn     |  <- Row 3 (16u)
+| LShift(2.25)|  Z |  X |  C |  V |  B |  N |  M |  , |  . |  / | RShift(1.75)  |  Up   |    End      |  <- Row 4 (16u)
+| LCtrl| Fn | Win|LAlt|            Space (6u)          |RAlt|Layer|RCtrl| Left  | Down  |    Right    |  <- Row 5 (16u)
++-----------------------------------------------------------------------------------------------------+
+```
+
+### Layer function:
+|Physical Top Row Key | Base Layer (0) | Hold Fn (Layer 1) | Hold Layer (Layer 15) |
+|---------------------|----------------|-------------------|-----------------------|
+|Esc / `              | KC_ESC         | KC_GRV (~)        | TO(0) (Reset to Base)|
+|1 – 0                | 1 – 0          | F1 – F10          | TO(1) – TO(10) (Layers 1–10)|
+|-                    | - (_)          | F11               | TO(11) (Layer 11)|
+|= (+)                | = (+)          | F12               | TO(12) (Layer 12)|
 
 
-Layer function:
-Physical Top Row Key | Base Layer (0) | Hold Fn (Layer 1) | Hold Layer (Layer 15)
----------------------------------------------------------------------------------
-Esc / `              | KC_ESC         | KC_GRV (~)        | TO(0) (Reset to Base)
-1 – 0                | 1 – 0          | F1 – F10          | TO(1) – TO(10) (Layers 1–10)
--                    | - (_)          | F11               | TO(11) (Layer 11)
-= (+)                | = (+)          | F12               | TO(12) (Layer 12)
-
-
-RP2040-Zero Master Pin Assignment:
+### RP2040-Zero Master Pin Assignment:
 The Waveshare RP2040-Zero has 20 easy-to-solder edge pins (GP0–GP15, GP26–GP29) plus backside pads (GP17–GP25).
 Assigning 12 GP pins following Japanese Duplex Wiring (6*6*2=72, each round scan twice: from Col to Row, and Row to Col) to key matrix: 69 real keys. Assign 3 pins to Rotary Encoder (Push, A, B); and another 3 pins to 3-8 decoder.
 
+|Function            | RP2040-Zero Pin(s)     | Notes|
+|--------------------|------------------------|------|
+|Matrix Rows (6)     | GP0 – 5                | Supports 8 logical rows|
+|Matrix Cols (6)     | GP6 – 11               | 6 x 6 x 2 = 72 keys (fits 69 keys)|
+|Spare               | GP12, 13               | Available for future buzzer, OLED or under-glow RGB|
+|M6701 Encoder       | GP14, 15, 26           | GP14=Push, GP15=A, GP26=B|
+|Decoder (74HC138)   | GP27 - 29 (A0, A1, A2) | 3-bit address for 8 status/ring LEDs|
+|Layer Indicator RGB | GP16                   | Built-in WS2812 RGB LED (0 extra pins)|
 
-Function            | RP2040-Zero Pin(s)     | Notes
-----------------------------------------------------------------------
-Matrix Rows (6)     | GP0 – 5                | Supports 8 logical rows
-Matrix Cols (6)     | GP6 – 11               | 6 x 6 x 2 = 72 keys (fits 69 keys)
-Spare               | GP12, 13               | Available for future buzzer, OLED or under-glow RGB
-M6701 Encoder       | GP14, 15, 26           | GP14=Push, GP15=A, GP26=B
-Decoder (74HC138)   | GP27 - 29 (A0, A1, A2) | 3-bit address for 8 status/ring LEDs
-Layer Indicator RGB | GP16                   | Built-in WS2812 RGB LED (0 extra pins)
 
+### 6 x 6 Japanese Duplex Matrix (69/72 slots used)
+- Table A - Left Half (33 keys): Forward Diodes (COL2ROW) — Black stripe (cathode) faces the Row wire (GP0–GP5).
 
-6 x 6 Japanese Duplex Matrix (69/72 slots used)
-Table A - Left Half (35 keys): Forward Diodes (COL2ROW) — Black stripe (cathode) faces the Row wire (GP0–GP5).
-            C0(GP8) | C1(GP9) | C2(GP10) | C3(GP11) | C4(GP12) | C5(GP13) | C6(GP14) | C7(GP15)     | C8(GP26)
-Rw0 (GP0) | Esc     | 1       | 2        | 3        | 4        | 5        | 6        | LCtrl        | Knob Push
-Rw1 (GP1) | Tab     | Q       | W        | E        | R        | T        | Y        | Fn           | Knob Pin A
-Rw2 (GP2) | Caps    | A       | S        | D        | F        | G        | H        | Win          | Knob Pin B
-Rw3 (GP3) | LShift  | Z       | X        | C        | V        | B        | N        | LAlt         | Space
-Rw4 (GP4) | 7       | 8       | 9        | 0        | -        | =        | Bksp     | RAlt         | Home
-Rw5 (GP5) | U       | I       | O        | P        | [        | ]        | \        | Layer (69th) | PgUp
-Rw6 (GP6) | J       | K       | L        | ;        | '        | Enter    | Up       | RCtrl        | PgDn
-Rw7 (GP7) | M       | ,       | .        | /        | RShift   | Left     | Down     | Right        | End
+| | Col 0 (GP6) | Col 1 (GP7) | Col 2 (GP8) | Col 3 (GP9) | Col 4 (GP10) | Col 5 (GP11) |
+|--|--|--|--|--|--|--|
+| Row 0 (GP0) | Esc | 1 | 2 | 3 | 4 | 5 |
+| Row 1 (GP1) | Tab | Q | W | E | R | T |
+| Row 2 (GP2) | Caps | A | S | D | F | G |
+| Row 3 (GP3) | LShift | Z | X | C | V | B |
+| Row 4 (GP4) | LCtrl | Fn | Win | LAlt | Space (6u) | 6 |
+| Row 5 (GP5) | Y | H | N | (Spare) | (Spare) | (Spare) |
 
-Table B: Right Half — Reverse Diodes (ROW2COL, Stripe → Col Wire) — 34 / 36 Slots
+(Note: Putting 6, Y, H, N into Row 4/5 of the Left Half keeps the physical split clean right between columns 6/Y/H/N and 7/U/J/M!)
 
-8-LED Decoder (Y0–Y7) Display Map:
+- Table B: Right Half — Reverse Diodes (ROW2COL, Stripe → Col Wire) — 36 keys
+
+| | Col 0 (GP6) | Col 1 (GP7) | Col 2 (GP8) | Col 3 (GP9) | Col 4 (GP10) | Col 5 (GP11) |
+|--|--|--|--|--|--|--|
+|Row 0 (GP0) | 7 | 8 | 9 | 0 | - | = |
+|Row 1 (GP1) | U | I | O | P | [ | ] |
+|Row 2 (GP2) | J | K | L | ; | ' | Enter |
+|Row 3 (GP3) | M | , | . | / | RShift | Up |
+|Row 4 (GP4) | RAlt | Layer (69th) | RCtrl | Left | Down | Right |
+|Row 5 (GP5) | Bksp | \ | Home (Row 1 nav) | PgUp (Row 2 nav) | PgDn (Row 3 nav) | End (Row 4 nav) |
+
+(And your MT6701 Rotary Encoder connects directly to GP14 (PUSH), GP15 (A), and GP26 (B)—completely outside the 6 × 6 matrix!)
+            
+
+### 8-LED Decoder (Y0–Y7) Display Map:
 With 8 multiplexed LEDs plus solid vs. slow-blink states in QMK, you have massive visual bandwidth:
 • Y0 & Y1 (Lock Indicators):
   - Y0 Solid = Caps Lock
@@ -75,7 +87,7 @@ With 8 multiplexed LEDs plus solid vs. slow-blink states in QMK, you have massiv
   - Y7 Solid/Blink = OS Mode (Windows vs. Mac) or Auto-Shift / Caps Word active
 
 
-Quick Full BOM Checklist (Plus Extras)
+### Quick Full BOM Checklist (Plus Extras)
 • 1× Waveshare RP2040-Zero
 • 1× 74HC138 3-to-8 Decoder IC (DIP-16 package is easiest for breadboard/hand-wiring)
 • 8× 3mm or 5mm LEDs (for your Y0–Y7 status/encoder binary indicators) + 1× 330Ω resistor
@@ -85,7 +97,7 @@ Quick Full BOM Checklist (Plus Extras)
 • ~3–4 meters of 24–28 AWG solid-core or silicone-insulated hookup wire
 
 
-MT6701 Hall Encoder Knob:
+### MT6701 Hall Encoder Knob:
 Run this short Arduino sketch before soldering Pin 2 (MODE) to Pin 4 (GND).
 
 Temporary Programming Wiring (RP2040-Zero → MT6701 5-Pin Header)
@@ -94,7 +106,7 @@ Temporary Programming Wiring (RP2040-Zero → MT6701 5-Pin Header)
 • GP4 (I²C0 SDA) → SDA
 • GP5 (I²C0 SCL) → SCL
 
-----------------------------------
+```
 #include <Wire.h>
 
 #define MT6701_ADDR 0x06
@@ -144,7 +156,7 @@ void setup() {
 }
 
 void loop() {}
-----------------------------
+```
 
 After Running the Script:
 1. Unplug USB so the MT6701 power-cycles and reloads its newly burned EEPROM.
@@ -162,7 +174,7 @@ When the magnet gets too close (typically < 0.5 mm air gap with a standard N35/N
 
 
 
-MT6701 Magnet Testing:
+### MT6701 Magnet Testing:
 According to the MagnTek MT6701 documentation, the chip's internal registers update immediately over I²C (without burning EEPROM), and the EEPROM has limited write cycles—so calibrating live first and burning once at the end is the best approach.
 
 How to Live-Test Magnet Range & PUSH Threshold Before Burning EEPROM
@@ -181,7 +193,7 @@ How to Live-Test Magnet Range & PUSH Threshold Before Burning EEPROM
 
 
 Interactive Calibration Sketch (Test First, Type 'B' in Serial Monitor to Burn)
---------------------
+```
 #include <Wire.h>
 
 #define MT6701_ADDR 0x06
@@ -255,4 +267,4 @@ void loop() {
   }
   delay(80);
 }
--------------------
+```
